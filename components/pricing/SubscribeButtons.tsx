@@ -8,7 +8,7 @@ import { loadKkiapayScript, openKkiapayWidget } from '@/lib/kkiapay/widget';
 // Un seul chargement du widget KKiaPay pour toute la grille de formules
 // (au lieu d'un par carte) — même logique que GalleryCart, adaptée pour
 // gérer plusieurs boutons "Choisir" sur la même page.
-export default function SubscribeButtons({ planId }: { planId: string }) {
+export default function SubscribeButtons({ planId, cardEnabled }: { planId: string; cardEnabled: boolean }) {
   const t = useTranslations('PricingPage');
   const router = useRouter();
   const [paying, setPaying] = useState<'stripe' | 'kkiapay' | null>(null);
@@ -65,13 +65,15 @@ export default function SubscribeButtons({ planId }: { planId: string }) {
       >
         {t('payMobileMoney')}
       </button>
-      <button
-        onClick={() => subscribe('stripe')}
-        disabled={paying !== null}
-        className="btn-primary w-full text-xs disabled:opacity-50"
-      >
-        {t('payCard')}
-      </button>
+      {cardEnabled && (
+        <button
+          onClick={() => subscribe('stripe')}
+          disabled={paying !== null}
+          className="btn-primary w-full text-xs disabled:opacity-50"
+        >
+          {t('payCard')}
+        </button>
+      )}
     </div>
   );
 }

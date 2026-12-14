@@ -20,10 +20,12 @@ export default function GalleryCart({
   photos,
   eventId,
   isLoggedIn,
+  cardEnabled,
 }: {
   photos: Photo[];
   eventId: string;
   isLoggedIn: boolean;
+  cardEnabled: boolean;
 }) {
   const t = useTranslations('GalleryCartComponent');
   const [selected, setSelected] = useState<string[]>([]);
@@ -143,8 +145,12 @@ export default function GalleryCart({
           >
             <div className="relative overflow-hidden">
               <img
-                src={photo.watermark_url || photo.thumbnail_url}
+                // Miniature filigranée (500 px) : la version 1400 px rendait
+                // les grandes galeries très lourdes sur mobile.
+                src={photo.thumbnail_url || photo.watermark_url}
                 alt={photo.photo_number}
+                loading={i < 4 ? 'eager' : 'lazy'}
+                decoding="async"
                 className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               {selected.includes(photo.id) && (
@@ -202,13 +208,15 @@ export default function GalleryCart({
             >
               {t('payMobileMoney')}
             </button>
-            <button
-              onClick={checkoutStripe}
-              disabled={paying || !emailValid}
-              className="btn-primary text-sm disabled:opacity-50"
-            >
-              {t('payCard')}
-            </button>
+            {cardEnabled && (
+              <button
+                onClick={checkoutStripe}
+                disabled={paying || !emailValid}
+                className="btn-primary text-sm disabled:opacity-50"
+              >
+                {t('payCard')}
+              </button>
+            )}
           </div>
         </div>
       </div>

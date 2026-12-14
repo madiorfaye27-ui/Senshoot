@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import GalleryCart from '@/components/gallery/GalleryCart';
+import { isCardPaymentEnabled } from '@/lib/stripe/server';
 
 export default async function GalleryPage(
   props: {
@@ -38,7 +39,12 @@ export default async function GalleryPage(
         </div>
 
         {photos.length ? (
-          <GalleryCart photos={photos} eventId={event.id} isLoggedIn={!!user} />
+          <GalleryCart
+            photos={photos}
+            eventId={event.id}
+            isLoggedIn={!!user}
+            cardEnabled={isCardPaymentEnabled()}
+          />
         ) : (
           <p className="rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center text-gray-400 dark:border-white/10 dark:bg-slate-800">
             {t('comingSoon')}

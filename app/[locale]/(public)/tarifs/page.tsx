@@ -4,6 +4,7 @@ import { localeToPrefix } from '@/lib/utils/locale';
 import { createClient } from '@/lib/supabase/server';
 import { formatFCFA } from '@/lib/utils/format';
 import SubscribeButtons from '@/components/pricing/SubscribeButtons';
+import { isCardPaymentEnabled } from '@/lib/stripe/server';
 
 export default async function TarifsPage() {
   const t = await getTranslations('PricingPage');
@@ -66,7 +67,7 @@ export default async function TarifsPage() {
                 {t('currentPlan')}
               </p>
             ) : photographerId ? (
-              <SubscribeButtons planId={plan.id} />
+              <SubscribeButtons planId={plan.id} cardEnabled={isCardPaymentEnabled()} />
             ) : (
               <Link href={user ? '/register' : loginHref} className="btn-primary mt-6 w-full text-sm">
                 {t('choose')}

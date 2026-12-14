@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/server';
-import { stripe } from '@/lib/stripe/server';
+import { stripe, isCardPaymentEnabled } from '@/lib/stripe/server';
 import { resolveRequestUser, isAuthorizedOrigin } from '@/lib/auth/resolveRequestUser';
 import { checkRateLimit } from '@/lib/utils/rate-limit';
 
@@ -35,6 +35,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Requête invalide' }, { status: 400 });
   }
   const { plan_id, payment_method } = parsed.data;
+
+  if (payment_method === 'stripe' && !isCardPaymentEnabled()) {
+    return NextResponse.json({ error: 'Le paiement par carte n’est pas encore disponible.' }, { status: 503 });
+  }
 
   const { data: photographer } = await supabase
     .from('photographers')

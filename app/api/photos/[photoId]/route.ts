@@ -22,7 +22,7 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ ph
 
   const { data: photo } = await supabase
     .from('photos')
-    .select('id, original_url')
+    .select('id, original_url, gallery_id')
     .eq('id', params.photoId)
     .single();
 
@@ -57,10 +57,14 @@ export async function DELETE(request: NextRequest, props: { params: Promise<{ ph
   // Jamais achetée : suppression physique, y compris les fichiers Storage.
   const basePath = photo.original_url.replace(/\.[^/.]+$/, '');
 
-  await Promise.all([
-    admin.storage.from(ORIGINALS_BUCKET).remove([photo.original_url]),
-    admin.storage.from(PUBLIC_BUCKET).remove([`${basePath}-web.jpg`, `${basePath}-thumb.jpg`]),
-  ]);
+  // On n'efface que des fichiers rangés dans le dossier de SA galerie, pour
+  // qu'une ligne pointant ailleurs ne détruise pas les photos d'un autre.
+  if (photo.original_url.startsWith(`${photo.gallery_id}/`)) {
+    await Promise.all([
+      admin.storage.from(ORIGINALS_BUCKET).remove([photo.original_url]),
+      admin.storage.from(PUBLIC_BUCKET).remove([`${basePath}-web.jpg`, `${basePath}-thumb.jpg`]),
+    ]);
+  }
 
   const { error } = await admin.from('photos').delete().eq('id', params.photoId);
 
